@@ -20,11 +20,12 @@ export type Spieltag = {
   ort: string | null;
   notiz: string | null;
   abgeschlossen: boolean;
+  abgesagt: boolean;
   gossen_erfasst: boolean;
   pudel_erfasst: boolean;
 };
 
-const SPIELTAG_FELDER = "id, datum, uhrzeit, ort, notiz, abgeschlossen, gossen_erfasst, pudel_erfasst";
+const SPIELTAG_FELDER = "id, datum, uhrzeit, ort, notiz, abgeschlossen, abgesagt, gossen_erfasst, pudel_erfasst";
 
 export type Ergebnis = {
   spieltag_id: string;

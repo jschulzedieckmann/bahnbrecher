@@ -5,6 +5,7 @@ import { anzeigename, darfErfassen, mitgliedPflicht } from "@/lib/auth";
 import { ergebnisse, gossenjungenVon, mitglieder, namensKarte, spieltag as spieltagLaden, WERT_NAME, WERTE } from "@/lib/daten";
 import { datumMitJahr, heuteIso, namenListe, uhrzeit } from "@/lib/format";
 import { NichtErfasst, Seitenkopf } from "@/components/bausteine";
+import { AbgesagtBanner } from "@/components/abgesagt-banner";
 import styles from "@/components/tabelle.module.css";
 
 export const metadata: Metadata = { title: "Spieltag" };
@@ -30,14 +31,19 @@ export default async function SpieltagSeite({ params }: { params: Promise<{ id: 
         text={<>{erg.length} Bahnbrecher dabei{gj.namen.length > 0 && <> · Meiste Gossen: {namenListe(gj.namen)}</>}</>}
         aktion={darfErfassen(profil) && (
           <>
-            <Link href={`/spieltage/${tag.id}/erfassen`} className="knopf">{erg.length ? "Ergebnisse bearbeiten" : "Ergebnisse erfassen"}</Link>
-            <Link href={`/spieltage/${tag.id}/anmeldungen`} className="knopf knopf--hell">Anmeldungen</Link>
+            {!tag.abgesagt && <Link href={`/spieltage/${tag.id}/erfassen`} className="knopf">{erg.length ? "Ergebnisse bearbeiten" : "Ergebnisse erfassen"}</Link>}
+            {!tag.abgesagt && <Link href={`/spieltage/${tag.id}/anmeldungen`} className="knopf knopf--hell">Anmeldungen</Link>}
             <Link href={`/spieltage/${tag.id}/planen`} className="knopf knopf--hell">Datum und Ort</Link>
           </>
         )}
       />
 
-      {erg.length === 0 ? (
+      {tag.abgesagt && erg.length === 0 ? (
+        <div className="blatt" style={{ padding: 16, display: "grid", gap: 12 }}>
+          <AbgesagtBanner />
+          <p className="einleitung" style={{ marginTop: 0 }}>Dieser Kegelabend ist ausgefallen.</p>
+        </div>
+      ) : erg.length === 0 ? (
         <p className="leer blatt">
           {tag.datum >= heuteIso() ? "Geplant: " : ""}
           {[uhrzeit(tag.uhrzeit) && `${uhrzeit(tag.uhrzeit)} Uhr`, tag.ort].filter(Boolean).join(" · ") || "Ort und Uhrzeit folgen"}.

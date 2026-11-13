@@ -10,13 +10,14 @@ import {
 import { Banderole, Rangliste } from "@/components/bausteine";
 import { AnmeldeAnzeige } from "@/components/anmelde-anzeige";
 import { EigeneAnmeldung } from "@/components/eigene-anmeldung";
+import { AbgesagtBanner } from "@/components/abgesagt-banner";
 import styles from "./start.module.css";
 
 const ART_NAME = { kegelabend: "Kegelabend", ausflug: "Ausflug", sonstiges: "Termin" } as const;
 
-export default async function Start({ searchParams }: { searchParams: Promise<{ willkommen?: string; geplant?: string }> }) {
+export default async function Start({ searchParams }: { searchParams: Promise<{ willkommen?: string; geplant?: string; abgesagt?: string }> }) {
   const profil = await mitgliedPflicht();
-  const { willkommen, geplant } = await searchParams;
+  const { willkommen, geplant, abgesagt } = await searchParams;
   const jahr = Number(heuteIso().slice(0, 4));
 
   const [kommende, leute, tageJahr, alleTage, naechster, e] = await Promise.all([
@@ -51,6 +52,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
       <h1 className="nur-bildschirmleser">Start</h1>
       {willkommen && <p className="erfolg" role="status">Passt. Ab jetzt meldest du dich mit deinem neuen Passwort an.</p>}
       {geplant && <p className="erfolg" role="status">Spieltag gespeichert.</p>}
+      {abgesagt && <p className="erfolg" role="status">Absage gespeichert. Alle sehen jetzt das Banner.</p>}
 
       {/* Am Handy eine Spalte in fester Reihenfolge, am PC zwei unabhängige Stapel. */}
       <div className={styles.raster}>
@@ -164,8 +166,10 @@ function Plakat({ spieltag, kannErfassen, anmeldeStand, ichId, meineAntwort }: {
     );
   }
   const tage = tageBis(spieltag.datum);
+  const abgesagt = spieltag.abgesagt;
   return (
-    <section className={styles.plakat} aria-labelledby="naechster">
+    <section className={`${styles.plakat} ${abgesagt ? styles.plakatAbgesagt : ""}`} aria-labelledby="naechster">
+      {abgesagt && <AbgesagtBanner ton="aufkleber" />}
       <h2 id="naechster" className="versal">Nächster Spieltag</h2>
       <p className={`plakatschrift ${styles.datum}`}>
         {wochentagKurz(spieltag.datum)}, {datumKurz(spieltag.datum)}
@@ -174,25 +178,31 @@ function Plakat({ spieltag, kannErfassen, anmeldeStand, ichId, meineAntwort }: {
         {[uhrzeit(spieltag.uhrzeit) && `${uhrzeit(spieltag.uhrzeit)} Uhr`, spieltag.ort].filter(Boolean).join(" · ") || "Ort und Uhrzeit folgen"}
       </p>
       {spieltag.notiz && <p className={styles.plakatText}>{spieltag.notiz}</p>}
-      <EigeneAnmeldung key={spieltag.id} spieltagId={spieltag.id} start={meineAntwort} />
-      {anmeldeStand && <AnmeldeAnzeige liste={anmeldeStand} ichId={ichId} />}
-      <div className={styles.stoerer} role="img" aria-label={nochTage(spieltag.datum)}>
-        {tage === 0 ? (
-          <span className={styles.stoererWort}>Heute!</span>
-        ) : tage === 1 ? (
-          <span className={styles.stoererWort}>Morgen</span>
-        ) : (
-          <>
-            <span className={styles.stoererKlein}>noch</span>
-            <span className={styles.stoererZahl}>{tage}</span>
-            <span className={styles.stoererKlein}>Tage</span>
-          </>
-        )}
-      </div>
+      {abgesagt ? (
+        <p className={styles.plakatText}>Dieser Kegelabend fällt aus.</p>
+      ) : (
+        <>
+          <EigeneAnmeldung key={spieltag.id} spieltagId={spieltag.id} start={meineAntwort} />
+          {anmeldeStand && <AnmeldeAnzeige liste={anmeldeStand} ichId={ichId} />}
+          <div className={styles.stoerer} role="img" aria-label={nochTage(spieltag.datum)}>
+            {tage === 0 ? (
+              <span className={styles.stoererWort}>Heute!</span>
+            ) : tage === 1 ? (
+              <span className={styles.stoererWort}>Morgen</span>
+            ) : (
+              <>
+                <span className={styles.stoererKlein}>noch</span>
+                <span className={styles.stoererZahl}>{tage}</span>
+                <span className={styles.stoererKlein}>Tage</span>
+              </>
+            )}
+          </div>
+        </>
+      )}
       <div className="knopfreihe">
-        {tage === 0 && kannErfassen && <Link href={`/spieltage/${spieltag.id}/erfassen`} className="knopf">Spieltag erfassen</Link>}
-        {kannErfassen && <Link href={`/spieltage/${spieltag.id}/anmeldungen`} className="knopf knopf--hell">Anmeldungen</Link>}
-        {tage > 0 && kannErfassen && <Link href={`/spieltage/${spieltag.id}/planen`} className="knopf knopf--hell">Ändern</Link>}
+        {tage === 0 && kannErfassen && !abgesagt && <Link href={`/spieltage/${spieltag.id}/erfassen`} className="knopf">Spieltag erfassen</Link>}
+        {kannErfassen && !abgesagt && <Link href={`/spieltage/${spieltag.id}/anmeldungen`} className="knopf knopf--hell">Anmeldungen</Link>}
+        {(tage > 0 || abgesagt) && kannErfassen && <Link href={`/spieltage/${spieltag.id}/planen`} className="knopf knopf--hell">Ändern</Link>}
         <Link href="/spieltage" className="knopf knopf--hell">Zu den Spieltagen</Link>
       </div>
     </section>

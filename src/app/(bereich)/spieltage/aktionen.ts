@@ -78,6 +78,24 @@ export async function spieltagLoeschen(form: FormData) {
   redirect("/spieltage");
 }
 
+async function absageSetzen(id: string, abgesagt: boolean) {
+  await erfassenPflicht();
+  const supabase = await createClient();
+  await supabase.from("spieltage").update({ abgesagt }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+/** Geplanten Spieltag absagen. Er bleibt sichtbar, mit rotem Banner „Abgesagt“. */
+export async function spieltagAbsagen(form: FormData) {
+  await absageSetzen(String(form.get("id") ?? ""), true);
+  redirect("/?abgesagt=1");
+}
+
+export async function absageZuruecknehmen(form: FormData) {
+  await absageSetzen(String(form.get("id") ?? ""), false);
+  redirect("/?geplant=1");
+}
+
 /** Nächsten Kegelabend als Spieltag anlegen oder Datum, Uhrzeit, Ort und Notiz ändern. */
 export async function spieltagPlanen(_: FormStatus, form: FormData): Promise<FormStatus> {
   await erfassenPflicht();

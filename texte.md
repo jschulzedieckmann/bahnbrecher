@@ -104,6 +104,8 @@ Zeigt immer den nächsten Spieltag ab heute, also den nächsten geplanten Kegela
 {Notiz, falls vorhanden}
 Stempel: noch {n} Tage (bzw. „Heute!“ / „Morgen“)
 
+**Wenn der Spieltag abgesagt ist:** rotes Banner „Abgesagt“ schräg über der oberen Kante des Plakats, darunter „Dieser Kegelabend fällt aus.“ Kein Stempel, keine eigene Antwort, keine Anmeldeliste. Buttons: Zu den Spieltagen, für Schriftführer und Admins „Ändern“.
+
 **Eigene Antwort (unter Ort und Uhrzeit):**
 Bist du dabei?
 Umschalter: Dabei · Abgesagt · Offen (jedes Mitglied für sich selbst, wird sofort gespeichert)
@@ -235,6 +237,8 @@ Danach geplant: {weitere geplante Abende}
 Anmeldungen wie im Plakat der Startseite (Dabei, Abgesagt, Noch offen).
 Buttons: Ergebnisse erfassen (nur am Abend selbst) · Anmeldungen · Ändern
 
+**Wenn der Spieltag abgesagt ist:** rechts im Kopf „abgesagt“, im Blatt ein rotes Band „Abgesagt“ und der Satz „Dieser Kegelabend fällt aus.“ Nur der Button „Ändern“.
+
 **Wenn keiner geplant ist:** Der nächste Kegelabend ist noch nicht geplant.
 
 ### Spieltag planen oder ändern (Schriftführer und Admins)
@@ -255,7 +259,16 @@ Buttons: Ergebnisse erfassen (nur am Abend selbst) · Anmeldungen · Ändern
 
 **Bestätigung (Startseite):** Spieltag gespeichert.
 
+**Absagen (unter dem Formular, nur ohne Ergebnisse):** Button „Spieltag absagen“.
+Rückfrage: Spieltag am {Datum} absagen? Alle sehen dann ein rotes Banner „Abgesagt“. Du kannst die Absage später zurücknehmen.
+Buttons: Absagen · Doch nicht
+Bestätigung (Startseite): Absage gespeichert. Alle sehen jetzt das Banner.
+
+**Wenn abgesagt:** rotes Band „Abgesagt“, Text „Dieser Spieltag ist abgesagt. Alle sehen das Banner auf der Startseite. Wenn ihr doch kegelt, nimm die Absage zurück.“, Button „Absage zurücknehmen“ (Bestätigung: Spieltag gespeichert.)
+
 **Listenzeile:** {Datum} · {n} dabei · Meiste Gossen: {Name}
+
+**Abgesagter Abend in der Liste:** rote Marke „Abgesagt“ im Kopf der Karte, darunter „Der Kegelabend ist ausgefallen.“ Danach geplante abgesagte Abende tragen den Zusatz „(abgesagt)“.
 
 **Wenn an einem Spieltag keine Gossen erfasst wurden:** Gossen nicht erfasst
 
@@ -274,6 +287,10 @@ Buttons: Ergebnisse erfassen (nur am Abend selbst) · Anmeldungen · Ändern
 **Wert nicht erfasst:** „nicht erfasst“ (kurz in der Tabelle: „?“, mit Erklärung unter der Tabelle: „? heißt: an diesem Abend nicht gezählt.“)
 
 **Für Schriftführer und Admins:** Spieltag bearbeiten
+
+**Wenn abgesagt:** rotes Band „Abgesagt“ und „Dieser Kegelabend ist ausgefallen.“ Nur der Button „Datum und Ort“.
+
+**Spieltag erfassen, wenn abgesagt:** Dieser Spieltag ist abgesagt. Wenn ihr doch kegelt, nimm zuerst die Absage zurück. Button: Spieltag ändern
 
 ### Spieltag erfassen (Schriftführer und Admins)
 

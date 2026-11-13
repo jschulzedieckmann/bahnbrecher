@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { anzeigename, erfassenPflicht } from "@/lib/auth";
 import { anmeldungen, ergebnisse, mitglieder, spieltag as spieltagLaden } from "@/lib/daten";
@@ -28,6 +29,14 @@ export default async function SpieltagErfassen({ params }: { params: Promise<{ i
   return (
     <>
       <Seitenkopf titel="Spieltag erfassen" text={`Kegelabend am ${datumMitJahr(tag.datum)}`} />
+      {tag.abgesagt && erg.length === 0 ? (
+        <div className="blatt" style={{ padding: 16, display: "grid", gap: 12, maxWidth: 560 }}>
+          <p>Dieser Spieltag ist abgesagt. Wenn ihr doch kegelt, nimm zuerst die Absage zurück.</p>
+          <div className="knopfreihe">
+            <Link href={`/spieltage/${tag.id}/planen`} className="knopf">Spieltag ändern</Link>
+          </div>
+        </div>
+      ) : (
       <Erfassung
         spieltagId={tag.id}
         datum={tag.datum}
@@ -38,6 +47,7 @@ export default async function SpieltagErfassen({ params }: { params: Promise<{ i
         pudelErfasst={tag.pudel_erfasst}
         abgeschlossen={tag.abgeschlossen}
       />
+      )}
       <LoeschenKnopf
         aktion={spieltagLoeschen}
         id={tag.id}

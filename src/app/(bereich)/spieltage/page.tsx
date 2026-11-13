@@ -6,6 +6,7 @@ import { anmeldeListe, anmeldungen, ergebnisse, gossenjungenVon, mitglieder, nae
 import { datumKurz, heuteIso, namenListe, nochTage, tageBis, uhrzeit, wochentagKurz, wochentagLang } from "@/lib/format";
 import { NichtErfasst, Seitenkopf } from "@/components/bausteine";
 import { AnmeldeAnzeige } from "@/components/anmelde-anzeige";
+import { AbgesagtBanner } from "@/components/abgesagt-banner";
 import { JahrWahl } from "@/components/jahr-wahl";
 import styles from "./spieltage.module.css";
 
@@ -54,19 +55,25 @@ export default async function Spieltage({ searchParams }: { searchParams: Promis
         <section className={`blatt ${styles.geplant}`} aria-labelledby="geplant">
           <h2 id="geplant" className="banderole-kopf versal banderole-kopf--blau">
             <span>Nächster Spieltag</span>
-            <span className={styles.geplantFrist}>{nochTage(naechsterOhneErgebnis.datum)}</span>
+            <span className={styles.geplantFrist}>{naechsterOhneErgebnis.abgesagt ? "abgesagt" : nochTage(naechsterOhneErgebnis.datum)}</span>
           </h2>
           <div className="blatt-inhalt">
+            {naechsterOhneErgebnis.abgesagt && <AbgesagtBanner />}
             <p className={styles.geplantDatum}>{wochentagLang(naechsterOhneErgebnis.datum)}, {datumKurz(naechsterOhneErgebnis.datum)}</p>
             <p>{[uhrzeit(naechsterOhneErgebnis.uhrzeit) && `${uhrzeit(naechsterOhneErgebnis.uhrzeit)} Uhr`, naechsterOhneErgebnis.ort].filter(Boolean).join(" · ") || "Ort und Uhrzeit folgen"}</p>
             {naechsterOhneErgebnis.notiz && <p className="einleitung">{naechsterOhneErgebnis.notiz}</p>}
-            {anmeldeStand && <AnmeldeAnzeige liste={anmeldeStand} ichId={profil.id} ton="blatt" />}
+            {naechsterOhneErgebnis.abgesagt ? (
+              <p className="einleitung">Dieser Kegelabend fällt aus.</p>
+            ) : (
+              anmeldeStand && <AnmeldeAnzeige liste={anmeldeStand} ichId={profil.id} ton="blatt" />
+            )}
             {spaeterGeplant.length > 0 && (
               <p className="einleitung">
                 Danach geplant:{" "}
                 {spaeterGeplant.map((t, i) => (
                   <span key={t.id}>
                     <Link href={`/spieltage/${t.id}`}>{wochentagKurz(t.datum)}, {datumKurz(t.datum)}</Link>
+                    {t.abgesagt ? " (abgesagt)" : ""}
                     {i < spaeterGeplant.length - 1 ? ", " : ""}
                   </span>
                 ))}
@@ -74,10 +81,12 @@ export default async function Spieltage({ searchParams }: { searchParams: Promis
             )}
             {kannErfassen && (
               <div className="knopfreihe" style={{ marginTop: 12 }}>
-                {tageBis(naechsterOhneErgebnis.datum) === 0 && (
+                {tageBis(naechsterOhneErgebnis.datum) === 0 && !naechsterOhneErgebnis.abgesagt && (
                   <Link href={`/spieltage/${naechsterOhneErgebnis.id}/erfassen`} className="knopf">Ergebnisse erfassen</Link>
                 )}
-                <Link href={`/spieltage/${naechsterOhneErgebnis.id}/anmeldungen`} className="knopf knopf--hell">Anmeldungen</Link>
+                {!naechsterOhneErgebnis.abgesagt && (
+                  <Link href={`/spieltage/${naechsterOhneErgebnis.id}/anmeldungen`} className="knopf knopf--hell">Anmeldungen</Link>
+                )}
                 <Link href={`/spieltage/${naechsterOhneErgebnis.id}/planen`} className="knopf knopf--hell">Ändern</Link>
               </div>
             )}
@@ -100,8 +109,16 @@ export default async function Spieltage({ searchParams }: { searchParams: Promis
                   <span className={styles.kartenKopf}>
                     <span className="versal">{wochentagKurz(t.datum)}</span>
                     <strong className="zahl">{datumKurz(t.datum)}</strong>
-                    {!t.abgeschlossen && <span className={styles.offen}>offen</span>}
+                    {t.abgesagt && eigene.length === 0 ? (
+                      <span className={styles.abgesagtMarke}>Abgesagt</span>
+                    ) : (
+                      !t.abgeschlossen && <span className={styles.offen}>offen</span>
+                    )}
                   </span>
+                  {t.abgesagt && eigene.length === 0 ? (
+                    <span className={styles.fuss}>Der Kegelabend ist ausgefallen.</span>
+                  ) : (
+                  <>
                   <span className={styles.messung}>
                     <span>Dabei</span>
                     <span className={styles.spur}><span style={{ width: `${(eigene.length / maxDabei) * 100}%` }} /></span>
@@ -121,6 +138,8 @@ export default async function Spieltage({ searchParams }: { searchParams: Promis
                   <span className={styles.fuss}>
                     {gj.namen.length > 0 ? `Meiste Gossen: ${namenListe(gj.namen)}` : "keine Gossen"} · {siege} {siege === 1 ? "Sieg" : "Siege"} verteilt
                   </span>
+                  </>
+                  )}
                 </Link>
               </li>
             );
