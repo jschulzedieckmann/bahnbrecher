@@ -11,13 +11,16 @@ import { Banderole, Rangliste } from "@/components/bausteine";
 import { AnmeldeAnzeige } from "@/components/anmelde-anzeige";
 import { EigeneAnmeldung } from "@/components/eigene-anmeldung";
 import { AbgesagtBanner } from "@/components/abgesagt-banner";
+import { FestBuehne, Schneehaube } from "@/components/fest-buehne";
+import festStyles from "@/components/fest-buehne.module.css";
+import { festAm, istFest, NEUES_JAHR } from "@/lib/feste";
 import styles from "./start.module.css";
 
 const ART_NAME = { kegelabend: "Kegelabend", ausflug: "Ausflug", sonstiges: "Termin" } as const;
 
-export default async function Start({ searchParams }: { searchParams: Promise<{ willkommen?: string; geplant?: string; abgesagt?: string }> }) {
+export default async function Start({ searchParams }: { searchParams: Promise<{ willkommen?: string; geplant?: string; abgesagt?: string; fest?: string }> }) {
   const profil = await mitgliedPflicht();
-  const { willkommen, geplant, abgesagt } = await searchParams;
+  const { willkommen, geplant, abgesagt, fest: vorschau } = await searchParams;
   const jahr = Number(heuteIso().slice(0, 4));
 
   const [kommende, leute, tageJahr, alleTage, naechster, e] = await Promise.all([
@@ -29,6 +32,8 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
     einstellungen(),
   ]);
   const istAdmin = profil.rolle === "admin";
+  // Admins können die Festdeko mit /?fest=neujahr oder /?fest=weihnachten vorab ansehen.
+  const fest = istAdmin && istFest(vorschau) ? vorschau : festAm();
   const letzter = await letzterGewerteterSpieltag(alleTage);
   const anmeldeZeilen = naechster ? await anmeldungen(naechster.id) : [];
   const anmeldeStand = naechster ? anmeldeListe(anmeldeZeilen, leute) : null;
@@ -54,11 +59,25 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
       {geplant && <p className="erfolg" role="status">Spieltag gespeichert.</p>}
       {abgesagt && <p className="erfolg" role="status">Absage gespeichert. Alle sehen jetzt das Banner.</p>}
 
+      {fest === "weihnachten" && (
+        <FestBuehne fest={fest} titel="Frohe Weihnachten">
+          <p>Schöne Feiertage, {profil.vorname}! Die Kegel haben sich schon mal schick gemacht.</p>
+        </FestBuehne>
+      )}
+      {fest === "neujahr" && (
+        <>
+          <FestBuehne fest={fest} titel={`Prosit ${NEUES_JAHR}!`}>
+            <p>Frohes neues Jahr, {profil.vorname}! Alle Zähler stehen wieder auf null. Auch die Gossen.</p>
+          </FestBuehne>
+          <Rueckblick jahr={NEUES_JAHR - 1} alleTage={alleTage} leute={leute} />
+        </>
+      )}
+
       {/* Am Handy eine Spalte in fester Reihenfolge, am PC zwei unabhängige Stapel. */}
       <div className={styles.raster}>
         <div className={styles.spalte}>
           <div className={styles.platzPlakat}>
-            <Plakat spieltag={naechster} kannErfassen={darfErfassen(profil)} anmeldeStand={anmeldeStand} ichId={profil.id} meineAntwort={meineAntwort} />
+            <Plakat spieltag={naechster} kannErfassen={darfErfassen(profil)} anmeldeStand={anmeldeStand} ichId={profil.id} meineAntwort={meineAntwort} verschneit={fest === "weihnachten"} />
           </div>
 
           {weitereTermine.length > 0 && (
@@ -144,16 +163,46 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
   );
 }
 
-function Plakat({ spieltag, kannErfassen, anmeldeStand, ichId, meineAntwort }: {
+/** An Neujahr: die Titelträger des alten Jahres. */
+async function Rueckblick({ jahr, alleTage, leute }: { jahr: number; alleTage: Spieltag[]; leute: MitgliedKurz[] }) {
+  const tage = alleTage.filter((t) => t.datum.startsWith(`${jahr}-`));
+  const erg = await ergebnisse(tage.map((t) => t.id));
+  if (erg.length === 0) return null;
+  const zeilen = auswertung(tage, erg, leute);
+  const abende = new Set(erg.map((e) => e.spieltag_id)).size;
+  const titel = ([["Kegelkönig", "siege", "Siege"], ["Gossenjunge", "gossen", "Gossen"], ["Meiste alle Neune", "alle_neune", "Mal"]] as const)
+    .map(([name, wert, einheit]) => ({ name, einheit, spitze: jahresSpitze(zeilen, wert) }));
+  return (
+    <Banderole titel={`Das war ${jahr}`} farbe="blau" link={{ href: `/statistik?jahr=${jahr}`, text: "Statistik" }} id="rueckblick">
+      <dl className={`blatt-inhalt ${festStyles.rueckblick}`}>
+        {titel.map(({ name, einheit, spitze }) => spitze && (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{namenListe(spitze.namen)}</dd>
+            <dd>{spitze.anzahl} {einheit}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Gekegelt</dt>
+          <dd>{abende} {abende === 1 ? "Abend" : "Abende"}</dd>
+        </div>
+      </dl>
+    </Banderole>
+  );
+}
+
+function Plakat({ spieltag, kannErfassen, anmeldeStand, ichId, meineAntwort, verschneit }: {
   spieltag: Spieltag | null;
   kannErfassen: boolean;
   anmeldeStand: { dabei: MitgliedKurz[]; abgesagt: MitgliedKurz[]; offen: MitgliedKurz[] } | null;
   ichId: string;
   meineAntwort: "dabei" | "abgesagt" | null;
+  verschneit: boolean;
 }) {
   if (!spieltag) {
     return (
       <section className={`${styles.plakat} ${styles.plakatLeer}`} aria-labelledby="naechster">
+        {verschneit && <Schneehaube />}
         <h2 id="naechster" className="versal">Nächster Spieltag</h2>
         <p className={styles.plakatText}>
           Der nächste Kegelabend steht noch nicht fest. Laut Satzung legen wir ihn gemeinsam fest.
@@ -169,7 +218,7 @@ function Plakat({ spieltag, kannErfassen, anmeldeStand, ichId, meineAntwort }: {
   const abgesagt = spieltag.abgesagt;
   return (
     <section className={`${styles.plakat} ${abgesagt ? styles.plakatAbgesagt : ""}`} aria-labelledby="naechster">
-      {abgesagt && <AbgesagtBanner ton="aufkleber" />}
+      {abgesagt ? <AbgesagtBanner ton="aufkleber" /> : verschneit && <Schneehaube />}
       <h2 id="naechster" className="versal">Nächster Spieltag</h2>
       <p className={`plakatschrift ${styles.datum}`}>
         {wochentagKurz(spieltag.datum)}, {datumKurz(spieltag.datum)}

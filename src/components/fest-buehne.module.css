@@ -1,0 +1,243 @@
+/* Befristete Festdeko der Startseite, Zeiträume in src/lib/feste.ts. */
+
+.buehne {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  background: var(--blau-tief);
+  color: #fff;
+  border: var(--kontur) solid var(--ink);
+  border-radius: var(--radius-gross);
+}
+
+.neujahr {
+  background: var(--ink);
+}
+
+.girlande {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+}
+
+.girlande svg {
+  flex: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.neujahr .girlande svg {
+  stroke: var(--creme);
+}
+
+.text {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 54px 18px 0;
+  font-weight: 600;
+}
+
+.text p {
+  max-width: 44ch;
+}
+
+.titel {
+  font-size: clamp(36px, 9vw, 52px);
+}
+
+.neujahr .titel {
+  font-size: clamp(50px, 13.3vw, 80px);
+}
+
+.szene {
+  position: relative;
+  align-self: end;
+}
+
+.szene svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.boden {
+  fill: var(--weiss);
+}
+
+.neujahr .boden {
+  fill: var(--creme);
+}
+
+.kegel,
+.dreher {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.dreher {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.rollt .kugel {
+  animation: rollen var(--dauer) linear 300ms both;
+}
+
+.rollt .dreher {
+  animation: drehen 1300ms linear 300ms both;
+}
+
+.rollt .kegel {
+  animation: umfallen 480ms cubic-bezier(0.3, 0, 0.7, 1) calc(var(--verzug) + 300ms) both;
+}
+
+.neune {
+  position: absolute;
+  z-index: 2;
+  top: 4%;
+  left: 6%;
+  padding: 8px 16px;
+  font-family: var(--font-plakat);
+  font-size: 24px;
+  line-height: 1.1;
+  color: #fff;
+  background: var(--rot);
+  border: var(--kontur) solid var(--ink);
+  border-radius: 999px;
+  transform: rotate(-7deg);
+  animation: stempeln 500ms cubic-bezier(0.16, 1, 0.3, 1) 1300ms both;
+}
+
+.flocken {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.flocken span {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.neujahr .flocken span {
+  border-radius: 1px;
+  transform: rotate(24deg);
+}
+
+.rakete {
+  position: absolute;
+  z-index: -1;
+  translate: -50% 0;
+  fill: none;
+}
+
+.haube {
+  position: absolute;
+  top: -11px;
+  left: 4px;
+  width: calc(100% - 8px);
+  height: 26px;
+  overflow: visible;
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.rueckblick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: 0;
+}
+
+.rueckblick dt {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-weich);
+}
+
+.rueckblick dd + dd {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-weich);
+}
+
+.rueckblick dd {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+@media (min-width: 900px) {
+  .buehne {
+    grid-template-columns: 1fr 1.1fr;
+  }
+  .text {
+    align-content: center;
+    padding: 58px 0 28px 28px;
+  }
+  .szene {
+    padding-top: 56px;
+  }
+  .rueckblick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Dauerbewegung nur, wenn das Gerät keine reduzierte Bewegung verlangt. */
+@media (prefers-reduced-motion: no-preference) {
+  .flocken span {
+    animation: fallen 9s linear infinite;
+  }
+  .birne {
+    animation: leuchten 2.8s ease-in-out infinite;
+  }
+  .rakete {
+    animation: zuenden 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite both;
+  }
+}
+
+@keyframes fallen {
+  from { translate: 0 -420px; }
+  50% { translate: 14px 0; }
+  to { translate: 0 420px; }
+}
+
+@keyframes leuchten {
+  50% { opacity: 0.45; }
+}
+
+@keyframes zuenden {
+  from { scale: 0.1; opacity: 1; }
+  55% { scale: 1; opacity: 1; }
+  80%, to { scale: 1.08; opacity: 0; }
+}
+
+@keyframes rollen {
+  to { transform: translateX(var(--strecke)); }
+}
+
+@keyframes drehen {
+  to { transform: rotate(1250deg); }
+}
+
+@keyframes umfallen {
+  to { transform: translate(var(--weg), 4px) rotate(var(--dreh)); }
+}
+
+@keyframes stempeln {
+  from { transform: rotate(-22deg) scale(1.35); opacity: 0; }
+}

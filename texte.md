@@ -459,6 +459,12 @@ Text wörtlich aus `inhalte/satzung.md`.
 
 **Wenn der Admin noch keine Bankdaten eingetragen hat:** Die Bankverbindung fehlt noch. Frag den Admin.
 
+### Festdeko (Startseite, befristet, Zeiträume in `src/lib/feste.ts`)
+
+- Bis 28.12.2026: „Frohe Weihnachten“, „Schöne Feiertage, {Vorname}! Die Kegel haben sich schon mal schick gemacht.“
+- Am 01.01.2027: „Prosit 2027!“, „Frohes neues Jahr, {Vorname}! Alle Zähler stehen wieder auf null. Auch die Gossen.“ Darunter „Das war 2026“ mit Kegelkönig, Gossenjunge, Meiste alle Neune und Gekegelt.
+- Knopf: „Kugel anstoßen“, danach „Noch mal“. Nach dem Wurf: „Alle Neune!“
+
 ### Kachel „Vereinskasse“ (Startseite)
 
 - Kontostand groß, daneben „Stand {Datum}“
